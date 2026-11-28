@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Healthcare Accessibility &amp; Patient Flow — 5-Page Dashboard</title>
+  <style>
+    :root {
+      --bg: #0a1216; --surface: #111c22; --muted: #182730; --border: #243844;
+      --text: #f1f7fa; --sub: #95aebc; --accent: #38bdf8; --emerald: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+    header { padding: 1rem 1.5rem; background: #0e171c; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    h1 { margin: 0; font-size: 1.18rem; }
+    .sub { color: var(--sub); font-size: 0.85rem; }
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; padding: 0.85rem 1.5rem; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .tab-btn { padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: var(--muted); color: var(--sub); font-weight: 600; font-size: 0.84rem; cursor: pointer; }
+    .tab-btn.is-active { background: var(--accent); color: #05202e; border-color: var(--accent); }
+    main { max-width: 1180px; margin: 1.4rem auto; padding: 0 1.25rem 2.5rem; }
+    .page { display: none; }
+    .page.is-active { display: block; animation: slidePage 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes slidePage { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.9rem; margin-bottom: 1.2rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.15rem; }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; color: var(--accent); margin-top: 0.25rem; }
+    h2 { font-size: 1rem; margin: 0 0 0.85rem; }
+    .bar-row { display: grid; grid-template-columns: 145px 1fr 78px; align-items: center; gap: 0.6rem; margin-bottom: 0.55rem; font-size: 0.84rem; }
+    .bar-track { height: 11px; background: var(--muted); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--accent)); border-radius: 999px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--sub); font-size: 0.74rem; text-transform: uppercase; }
+    .pill { padding: 0.16rem 0.52rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .Underserved { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .Moderate { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .Well-Served { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    svg.map-svg { width: 100%; height: 340px; background: #0c1419; border-radius: 10px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Healthcare Accessibility &amp; Patient Flow Intelligence</h1>
+      <div class="sub" id="scope"></div>
+    </div>
+    <div class="sub">5-Page Operations &amp; Accessibility Dashboard (Non-Medical Operational Analytics)</div>
+  </header>
+  <nav class="tabs">
+    <button class="tab-btn is-active" data-page="p1">1. Healthcare Overview</button>
+    <button class="tab-btn" data-page="p2">2. Patient Flow</button>
+    <button class="tab-btn" data-page="p3">3. Waiting-Time Intelligence</button>
+    <button class="tab-btn" data-page="p4">4. Appointment Performance</button>
+    <button class="tab-btn" data-page="p5">5. Accessibility Map</button>
+  </nav>
+  <main>
+    <section id="p1" class="page is-active">
+      <div class="kpi-row" id="p1-kpis"></div>
+      <div class="grid-2">
+        <div class="card"><h2>Healthcare Service Pressure Score (0.35D + 0.35W + 0.20C + 0.10N)</h2><div id="p1-pressure"></div></div>
+        <div class="card"><h2>Facility Utilization (Visits per Bed)</h2><div id="p1-hosp"></div></div>
+      </div>
+    </section>
+    <section id="p2" class="page">
+      <div class="card"><h2>Patient Arrival Volume by Hour of Day</h2><div id="p2-hourly"></div></div>
+    </section>
+    <section id="p3" class="page">
+      <div class="card">
+        <h2>Department Waiting-Time Benchmarks (Average, Median &amp; 90th Percentile)</h2>
+        <table><thead><tr><th>Department</th><th>Visits</th><th>Avg Wait (m)</th><th>Median Wait (m)</th><th>90th %ile (m)</th><th>Pressure Score</th></tr></thead><tbody id="p3-table"></tbody></table>
+      </div>
+    </section>
+    <section id="p4" class="page">
+      <div class="card">
+        <h2>Appointment No-Show &amp; Cancellation Rates</h2>
+        <table><thead><tr><th>Department</th><th>No-Show Rate</th><th>Cancellation Rate</th></tr></thead><tbody id="p4-table"></tbody></table>
+      </div>
+    </section>
+    <section id="p5" class="page">
+      <div class="grid-2">
+        <div class="card"><h2>Geographic Zone Accessibility Map</h2><svg id="access-map" class="map-svg" viewBox="0 0 680 340"></svg></div>
+        <div class="card">
+          <h2>Distance to Nearest Facility &amp; Access Tiers</h2>
+          <table><thead><tr><th>Zone</th><th>Pop.</th><th>Nearest (km)</th><th>&le;5 km</th><th>Tier</th></tr></thead><tbody id="p5-table"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="../outputs/dashboard_data.js"></script>
+  <script>
+    const D = window.HEALTHCARE_DASHBOARD_DATA;
+    document.getElementById("scope").textContent = D.scope;
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("is-active"));
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("is-active"));
+        b.classList.add("is-active");
+        document.getElementById(b.dataset.page).classList.add("is-active");
+      });
+    });
+    function bars(id, rows, lKey, vKey, prefix = "", suffix = "") {
+      const max = Math.max(...rows.map((r) => Number(r[vKey])), 1);
+      document.getElementById(id).innerHTML = rows.map((r) => {
+        const val = Number(r[vKey]);
+        const pct = Math.round((val / max) * 100);
+        return `<div class="bar-row"><span>${r[lKey]}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span style="text-align:right">${prefix}${val}${suffix}</span></div>`;
+      }).join("");
+    }
+    const k = D.kpis;
+    document.getElementById("p1-kpis").innerHTML = [
+      ["Total Visits", k.total_visits.toLocaleString()],
+      ["Avg Wait Time", `${k.avg_waiting_min} min`],
+      ["90th %ile Wait", `${k.p90_waiting_min} min`],
+      ["No-Show Rate", `${k.no_show_rate_pct}%`],
+      ["Underserved Zones", `${k.underserved_areas_count} / 10`]
+    ].map(([l, v]) => `<div class="card"><div class="sub">${l}</div><div class="kpi-val">${v}</div></div>`).join("");
+    bars("p1-pressure", D.departments, "department_name", "PressureScore");
+    bars("p1-hosp", D.hospitals, "hospital_name", "visits_per_bed", "", "x");
+    const hrRows = D.hourly_flow.map((h) => ({ label: `${h.arrival_hour}:00`, count: h.patient_count }));
+    bars("p2-hourly", hrRows, "label", "count");
+    document.getElementById("p3-table").innerHTML = D.departments.map((d) => `<tr><td><strong>${d.department_name}</strong></td><td>${d.visit_volume.toLocaleString()}</td><td>${d.avg_wait_min}</td><td>${d.median_wait_min}</td><td><strong>${d.p90_wait_min}</strong></td><td><strong>${d.PressureScore}</strong></td></tr>`).join("");
+    document.getElementById("p4-table").innerHTML = D.departments.map((d) => `<tr><td><strong>${d.department_name}</strong></td><td>${d.no_show_rate_pct}%</td><td>${d.cancellation_rate_pct}%</td></tr>`).join("");
+    document.getElementById("p5-table").innerHTML = D.geographic_areas.map((a) => `<tr><td><strong>${a.area_name}</strong></td><td>${a.population.toLocaleString()}</td><td>${a.nearest_hospital_km}</td><td>${a.facilities_within_5km}</td><td><span class="pill ${a.access_tier}">${a.access_tier}</span></td></tr>`).join("");
+    const lons = D.geographic_areas.map((a) => a.longitude), lats = D.geographic_areas.map((a) => a.latitude);
+    const minLon = Math.min(...lons) - 0.02, maxLon = Math.max(...lons) + 0.02, minLat = Math.min(...lats) - 0.02, maxLat = Math.max(...lats) + 0.02;
+    const cMap = { Underserved: "#ef4444", Moderate: "#f59e0b", "Well-Served": "#10b981" };
+    document.getElementById("access-map").innerHTML = D.geographic_areas.map((a) => {
+      const x = 45 + ((a.longitude - minLon) / (maxLon - minLon)) * 580;
+      const y = 305 - ((a.latitude - minLat) / (maxLat - minLat)) * 270;
+      return `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="${cMap[a.access_tier] || "#38bdf8"}" fill-opacity="0.72" stroke="#fff" stroke-width="1.2"><title>${a.area_name}: ${a.nearest_hospital_km} km nearest</title></circle><text x="${(x + 15).toFixed(1)}" y="${(y + 4).toFixed(1)}" fill="#e2e8f0" font-size="11">${a.area_name}</text></g>`;
+    }).join("");
+  </script>
+</body>
+</html>

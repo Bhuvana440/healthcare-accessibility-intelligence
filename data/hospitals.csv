@@ -1,0 +1,9 @@
+hospital_id,hospital_name,latitude,longitude,facility_type,bed_capacity
+1,Metro General Hospital,17.412,78.473,Tertiary Hospital,420
+2,Westside Multi-Specialty,17.445,78.396,Tertiary Hospital,310
+3,North Care Medical Center,17.452,78.496,General Hospital,220
+4,Charminar Community Hospital,17.364,78.478,General Hospital,180
+5,Kukatpally Health Hub,17.492,78.399,Community Clinic,110
+6,East Zone Polyclinic,17.404,78.552,Community Clinic,85
+7,Jubilee Specialty Institute,17.431,78.412,Specialty Center,160
+8,South City Outreach Clinic,17.338,78.528,Community Clinic,75

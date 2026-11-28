@@ -1,0 +1,11 @@
+area_id,area_name,population,latitude,longitude,nearest_hospital_km,facilities_within_5km,facility_density_per_10k,access_tier
+8,Southwest Fringe,155000,17.31,78.385,11.55,0,0.0,Underserved
+10,Outer Ring South,142000,17.285,78.465,8.89,0,0.0,Underserved
+9,Northeast Ward,178000,17.475,78.555,6.76,0,0.0,Underserved
+6,Southeast Outer,210000,17.322,78.565,4.31,1,0.048,Moderate
+4,East Industrial,245000,17.402,78.565,1.4,1,0.041,Moderate
+7,Northwest Suburb,235000,17.501,78.39,1.38,1,0.043,Moderate
+1,Central Core,185000,17.4065,78.4772,0.76,2,0.108,Well-Served
+5,South Old Town,290000,17.358,78.475,0.74,1,0.034,Moderate
+2,West Tech Belt,220000,17.4483,78.3915,0.6,3,0.136,Well-Served
+3,North Cantonment,164000,17.456,78.498,0.49,1,0.061,Moderate

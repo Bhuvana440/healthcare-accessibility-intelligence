@@ -1,0 +1,28 @@
+-- ============================================================================
+-- Power BI DAX Measures — Healthcare Accessibility & Patient Flow
+-- ============================================================================
+
+Total Patient Visits = COUNTROWS(patient_visits)
+
+Average Waiting Time (Min) =
+AVERAGEX(
+    patient_visits,
+    DATEDIFF(patient_visits[arrival_time], patient_visits[consultation_start], MINUTE)
+)
+
+90th Percentile Waiting Time =
+PERCENTILEX.INC(
+    patient_visits,
+    DATEDIFF(patient_visits[arrival_time], patient_visits[consultation_start], MINUTE),
+    0.90
+)
+
+No-Show Rate (%) =
+DIVIDE(
+    CALCULATE(COUNTROWS(appointments), appointments[status] = "No-show"),
+    COUNTROWS(appointments),
+    0
+) * 100
+
+Facility Density (per 10k) =
+DIVIDE(COUNTROWS(hospitals), SUM(geographic_areas[population]), 0) * 10000
